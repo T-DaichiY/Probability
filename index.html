@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chapter 9 — 確率 Probability | DTSC 550 Study Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Lora:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f8fafc;
+    --bg-card: #ffffff;
+    --bg-alt: #eef6ff;
+    --bg-code: #f1f5f9;
+    --border: #dbeafe;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-light: #94a3b8;
+    --accent: #2563eb;
+    --accent-light: #dbeafe;
+    --accent2: #f97316;
+    --accent2-light: #ffedd5;
+    --green: #059669;
+    --green-light: #d1fae5;
+    --red: #dc2626;
+    --red-light: #fee2e2;
+    --yellow: #ca8a04;
+    --yellow-light: #fef3c7;
+    --purple: #7c3aed;
+    --purple-light: #ede9fe;
+    --shadow: 0 8px 24px rgba(37,99,235,0.08);
+    --radius: 14px;
+    --sidebar-w: 280px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Noto Sans JP', 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 16px;
+    line-height: 1.8;
+  }
+
+  .layout { display: flex; min-height: 100vh; }
+
+  .sidebar {
+    width: var(--sidebar-w);
+    min-width: var(--sidebar-w);
+    background: #fff;
+    border-right: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  .sidebar-header {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+    color: white;
+  }
+
+  .sidebar-header .book-label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+
+  .sidebar-header h2 {
+    font-family: 'Lora', 'Noto Sans JP', serif;
+    font-size: 16px;
+    font-weight: 600;
+    margin-top: 4px;
+    line-height: 1.4;
+  }
+
+  .sidebar-header .chapter-tag {
+    display: inline-block;
+    background: rgba(255,255,255,0.2);
+    border-radius: 20px;
+    font-size: 11px;
+    padding: 2px 10px;
+    margin-top: 8px;
+  }
+
+  .sidebar nav { padding: 12px 0; }
+  .sidebar nav a {
+    display: block;
+    padding: 8px 20px;
+    font-size: 13px;
+    color: var(--text-muted);
+    text-decoration: none;
+    border-left: 3px solid transparent;
+    transition: all 0.2s;
+    line-height: 1.5;
+  }
+
+  .sidebar nav a:hover,
+  .sidebar nav a.active {
+    color: var(--accent);
+    background: var(--accent-light);
+    border-left-color: var(--accent);
+    font-weight: 500;
+  }
+
+  .sidebar nav .section-num {
+    display: inline-block;
+    width: 35px;
+    font-weight: 600;
+    color: var(--accent);
+    font-size: 12px;
+  }
+
+  .sidebar-footer {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-light);
+    text-align: center;
+  }
+
+  .main {
+    flex: 1;
+    max-width: 930px;
+    margin: 0 auto;
+    padding: 0 40px 80px;
+  }
+
+  .page-header {
+    padding: 48px 0 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 48px;
+  }
+
+  .page-header .chapter-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+
+  .page-header h1 {
+    font-family: 'Lora', 'Noto Sans JP', serif;
+    font-size: 38px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.25;
+    margin-bottom: 12px;
+  }
+
+  .page-header p {
+    font-size: 16px;
+    color: var(--text-muted);
+    max-width: 720px;
+  }
+
+  .toc-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 24px;
+  }
+
+  .toc-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    text-decoration: none;
+    color: var(--text-muted);
+    transition: all 0.2s;
+  }
+
+  .toc-item:hover { background: var(--accent-light); color: var(--accent); border-color: var(--accent); }
+  .toc-item .n {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-light);
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .section { margin-bottom: 72px; scroll-margin-top: 24px; }
+  .section-header { display: flex; align-items: flex-start; gap: 16px; margin-bottom: 24px; }
+  .section-num-badge {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent);
+    background: var(--accent-light);
+    border: 1px solid #bfdbfe;
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+
+  .section h2 {
+    font-family: 'Lora', 'Noto Sans JP', serif;
+    font-size: 27px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.35;
+  }
+
+  .section h3 {
+    font-family: 'Noto Sans JP', 'DM Sans', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 28px 0 10px;
+    padding-left: 14px;
+    border-left: 3px solid var(--accent);
+  }
+
+  .section h4 {
+    font-size: 15px;
+    margin: 12px 0 6px;
+    color: var(--accent);
+  }
+
+  .section p { margin-bottom: 14px; color: var(--text); }
+  ul { margin: 10px 0 14px 24px; color: var(--text); }
+  li { margin-bottom: 6px; }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin: 20px 0;
+    box-shadow: var(--shadow);
+  }
+
+  .card-title {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .callout {
+    border-radius: var(--radius);
+    padding: 18px 22px;
+    margin: 18px 0;
+    border-left: 4px solid;
+  }
+  .callout.blue { background: var(--accent-light); border-color: var(--accent); }
+  .callout.orange { background: var(--accent2-light); border-color: var(--accent2); }
+  .callout.green { background: var(--green-light); border-color: var(--green); }
+  .callout.red { background: var(--red-light); border-color: var(--red); }
+  .callout.yellow { background: var(--yellow-light); border-color: var(--yellow); }
+  .callout.purple { background: var(--purple-light); border-color: var(--purple); }
+  .callout-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .callout.blue .callout-label { color: var(--accent); }
+  .callout.orange .callout-label { color: var(--accent2); }
+  .callout.green .callout-label { color: var(--green); }
+  .callout.red .callout-label { color: var(--red); }
+  .callout.yellow .callout-label { color: var(--yellow); }
+  .callout.purple .callout-label { color: var(--purple); }
+  .callout p { margin-bottom: 0; }
+
+  .deep-box {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 22px;
+    margin: 20px 0;
+  }
+
+  .kid-example {
+    background: #ffffff;
+    border: 2px dashed var(--accent);
+    border-radius: 14px;
+    padding: 18px 22px;
+    margin: 18px 0;
+    box-shadow: 0 6px 18px rgba(37,99,235,0.07);
+  }
+  .kid-example .kid-label {
+    display: inline-block;
+    background: var(--accent-light);
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+
+  .formula-box {
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 22px;
+    font-family: 'DM Mono', monospace;
+    font-size: 15px;
+    text-align: center;
+    margin: 16px 0;
+    color: var(--text);
+    overflow-x: auto;
+  }
+
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 14px; }
+  th {
+    background: linear-gradient(135deg, #2563eb 0%, #06b6d4 100%);
+    color: white;
+    padding: 10px 14px;
+    text-align: left;
+    font-weight: 500;
+  }
+  td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:last-child td { border-bottom: none; }
+  tr:nth-child(even) td { background: var(--bg-alt); }
+
+  .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+  .compare-item { border-radius: var(--radius); padding: 20px; border: 1px solid; }
+  .compare-item.blue { background: var(--accent-light); border-color: #bfdbfe; }
+  .compare-item.orange { background: var(--accent2-light); border-color: #fed7aa; }
+  .compare-item.green { background: var(--green-light); border-color: #a7f3d0; }
+  .compare-item.purple { background: var(--purple-light); border-color: #ddd6fe; }
+  .compare-item h4 { font-size: 13px; font-weight: 700; margin-bottom: 8px; }
+  .compare-item p { font-size: 14px; margin: 0; color: var(--text-muted); }
+
+  .interactive-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px;
+    margin: 28px 0;
+    box-shadow: var(--shadow);
+  }
+
+  .mcq-set {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 24px;
+    margin: 28px 0;
+    box-shadow: var(--shadow);
+  }
+
+  .mcq-set-title {
+    font-family: 'Lora', 'Noto Sans JP', serif;
+    color: var(--accent);
+    font-size: 21px;
+    margin-bottom: 8px;
+  }
+
+  .mcq-instructions {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-bottom: 18px;
+  }
+
+  .mcq-question {
+    border-top: 1px solid var(--border);
+    padding: 18px 0;
+  }
+
+  .mcq-question:first-of-type { border-top: none; }
+
+  .mcq-q {
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 10px;
+  }
+
+  .mcq-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    font-size: 14px;
+  }
+
+  .mcq-options div {
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .mcq-options div:hover {
+    border-color: var(--accent);
+    background: var(--accent-light);
+  }
+
+  .mcq-options div.selected {
+    border-color: var(--accent);
+    background: var(--accent-light);
+    box-shadow: inset 0 0 0 1px var(--accent);
+    font-weight: 600;
+  }
+
+  .mcq-options div.correct {
+    border-color: var(--green);
+    background: var(--green-light);
+    color: var(--green);
+    font-weight: 700;
+  }
+
+  .mcq-options div.wrong {
+    border-color: var(--red);
+    background: var(--red-light);
+    color: var(--red);
+    font-weight: 700;
+  }
+
+  .mcq-options div.missed {
+    border-color: var(--green);
+    background: #ecfdf5;
+    color: var(--green);
+    box-shadow: inset 0 0 0 1px var(--green);
+  }
+
+  .mcq-feedback {
+    display: none;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+  }
+
+  .mcq-feedback.show.correct {
+    display: block;
+    background: var(--green-light);
+    color: var(--green);
+    border: 1px solid #a7f3d0;
+  }
+
+  .mcq-feedback.show.wrong {
+    display: block;
+    background: var(--red-light);
+    color: var(--red);
+    border: 1px solid #fecaca;
+  }
+
+  .mcq-feedback.show.unanswered {
+    display: block;
+    background: var(--yellow-light);
+    color: var(--yellow);
+    border: 1px solid #fde68a;
+  }
+
+  .mcq-controls {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin: 16px 0 18px;
+  }
+
+  .mcq-result {
+    display: inline-block;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--bg-alt);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .mcq-result.good {
+    background: var(--green-light);
+    color: var(--green);
+    border-color: #a7f3d0;
+  }
+
+  .mcq-result.mid {
+    background: var(--yellow-light);
+    color: var(--yellow);
+    border-color: #fde68a;
+  }
+
+  .mcq-result.low {
+    background: var(--red-light);
+    color: var(--red);
+    border-color: #fecaca;
+  }
+
+  .answer-key-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .answer-key-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+
+  .answer-key-card h4 {
+    color: var(--accent);
+    margin-bottom: 8px;
+  }
+  .interactive-title { display: flex; align-items: center; gap: 10px; margin-bottom: 20px; }
+  .interactive-title .icon {
+    width: 36px;
+    height: 36px;
+    background: var(--accent-light);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+  .interactive-title h3 { font-size: 16px; font-weight: 700; border: none; padding: 0; margin: 0; }
+  .interactive-title small { font-size: 12px; color: var(--text-muted); }
+  canvas { display: block; width: 100%; border-radius: 6px; background: var(--bg-alt); }
+
+  .slider-row { display: flex; align-items: center; gap: 16px; margin: 16px 0 8px; }
+  .slider-label { font-size: 14px; font-weight: 500; min-width: 150px; }
+  input[type=range] { flex: 1; height: 4px; border-radius: 2px; background: var(--border); outline: none; cursor: pointer; accent-color: var(--accent); }
+  .slider-val { font-family: 'DM Mono', monospace; font-size: 14px; font-weight: 500; color: var(--accent); min-width: 58px; text-align: right; }
+
+  .stat-display { display: flex; gap: 16px; margin: 16px 0; flex-wrap: wrap; }
+  .stat-pill { background: var(--bg-alt); border: 1px solid var(--border); border-radius: 8px; padding: 10px 16px; font-size: 13px; }
+  .stat-pill strong { display: block; font-size: 20px; font-family: 'DM Mono', monospace; color: var(--accent); }
+  .stat-pill span { color: var(--text-muted); }
+
+  .btn {
+    display: inline-block;
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    font-family: 'Noto Sans JP', 'DM Sans', sans-serif;
+  }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-secondary { background: var(--bg-alt); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--border); }
+
+  .coin-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0; min-height: 40px; align-items: center; }
+  .coin {
+    width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 16px; font-weight: 700; animation: popIn 0.2s ease;
+  }
+  @keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .coin.heads { background: var(--accent-light); color: var(--accent); border: 2px solid var(--accent); }
+  .coin.tails { background: var(--bg-alt); color: var(--text-muted); border: 2px solid var(--border); }
+
+  code { font-family: 'DM Mono', monospace; font-size: 13px; background: var(--bg-code); padding: 2px 6px; border-radius: 4px; color: var(--accent2); }
+  pre {
+    background: var(--bg-code);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 20px;
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    overflow-x: auto;
+    margin: 14px 0;
+    color: var(--text);
+    line-height: 1.6;
+  }
+  pre .comment { color: var(--text-light); }
+  pre .num { color: var(--accent2); }
+  pre .str { color: var(--green); }
+
+  .glossary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .glossary-item { background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px; }
+  .glossary-term { font-family: 'DM Mono', 'Noto Sans JP', monospace; font-size: 14px; font-weight: 500; color: var(--accent); margin-bottom: 4px; }
+  .glossary-def { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+  .progress-bar-container { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: var(--border); z-index: 999; }
+  .progress-bar { height: 100%; background: var(--accent); transition: width 0.1s; width: 0%; }
+  .section-divider { border: none; border-top: 1px solid var(--border); margin: 64px 0; }
+
+  mark {
+    background: linear-gradient(transparent 55%, #fff3b0 55%);
+    border-radius: 3px;
+    padding: 0 2px;
+    color: var(--text);
+  }
+
+  @media (max-width: 768px) {
+    .sidebar { display: none; }
+    .main { padding: 0 20px 60px; }
+    .compare-grid, .toc-grid, .glossary-grid { grid-template-columns: 1fr; }
+    .slider-row { flex-direction: column; align-items: stretch; gap: 6px; }
+    .slider-label { min-width: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar-container"><div class="progress-bar" id="progressBar"></div></div>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="book-label">Learning Statistics with R</div>
+    <h2>確率<br>Probability</h2>
+    <div class="chapter-tag">Chapter 9 · DTSC 550</div>
+  </div>
+  <nav id="sidebarNav">
+    <a href="#intro"><span class="section-num">—</span> 概要 Overview</a>
+    <a href="#s1"><span class="section-num">9.1</span> 確率と統計 Probability vs Statistics</a>
+    <a href="#s2"><span class="section-num">9.2</span> 確率の意味 Meaning</a>
+    <a href="#s3"><span class="section-num">9.3</span> 基本理論 Basic Theory</a>
+    <a href="#s4"><span class="section-num">9.4</span> 二項分布 Binomial</a>
+    <a href="#s5"><span class="section-num">9.5</span> 正規分布 Normal</a>
+    <a href="#s6"><span class="section-num">9.6</span> その他の分布 Other Distributions</a>
+    <a href="#summary"><span class="section-num">9.7</span> まとめ Summary</a>
+    <a href="#quiz"><span class="section-num">📝</span> MCQ Tests</a>
+    <a href="#glossary"><span class="section-num">📖</span> 用語集 Glossary</a>
+  </nav>
+  <div class="sidebar-footer">Based on LSR Ch. 9 · Navarro &amp; Foxcroft</div>
+</aside>
+
+<main class="main">
+  <div class="page-header" id="intro">
+    <div class="chapter-badge">Chapter 9</div>
+    <h1>確率<br><span style="color:var(--text-muted); font-size:0.72em;">Introduction to Probability</span></h1>
+    <p>統計を理解するための土台になる章です。確率は「不確実なことを数字で扱う方法」です。コイン、サイコロ、天気、試験点数、標本抽出、仮説検定など、統計のほぼすべての考え方は確率の上に成り立っています。</p>
+    <div class="deep-box">
+      <h4>この章で本当に身につけたいこと</h4>
+      <p>この章の目的は、公式を暗記することではありません。むしろ、「データはなぜ毎回同じにならないのか」「偶然のばらつきはどのくらい自然なのか」「珍しい結果とは何か」を考えるための感覚を作ることです。後の章で出てくる標本分布（Sampling Distribution）、信頼区間（Confidence Interval）、p値（p-value）、仮説検定（Hypothesis Testing）は、すべて確率の考え方を使っています。</p>
+      <p>たとえば、クラスの平均点を調べるとき、たまたま選んだ10人によって平均は少し変わります。これは誰かが間違えたからではなく、標本には自然なばらつきがあるからです。確率を学ぶと、「どのくらいのばらつきなら普通か」「どこからが珍しいか」を判断できるようになります。</p>
+    </div>
+    <div class="toc-grid">
+      <a class="toc-item" href="#s1"><span class="n">1</span> 確率と統計の違い</a>
+      <a class="toc-item" href="#s2"><span class="n">2</span> 確率とは何か</a>
+      <a class="toc-item" href="#s3"><span class="n">3</span> 確率の基本ルール</a>
+      <a class="toc-item" href="#s4"><span class="n">4</span> 二項分布 Binomial</a>
+      <a class="toc-item" href="#s5"><span class="n">5</span> 正規分布 Normal</a>
+      <a class="toc-item" href="#s6"><span class="n">6</span> t / χ² / F 分布</a>
+      <a class="toc-item" href="#summary"><span class="n">7</span> まとめ Summary</a>
+      <a class="toc-item" href="#quiz"><span class="n">📝</span> MCQ Tests</a>
+      <a class="toc-item" href="#glossary"><span class="n">📖</span> 用語集 Glossary</a>
+    </div>
+  </div>
+
+  <section class="section" id="s1">
+    <div class="section-header"><div class="section-num-badge">9.1</div><h2>確率と統計はどう違うのか<br>How are Probability and Statistics Different?</h2></div>
+
+    <p><mark>確率（Probability）</mark>と<mark>統計（Statistics）</mark>はとても近い分野ですが、同じではありません。確率は「ルールや仕組みが分かっているときに、どんな結果がどれくらい起きるか」を考えます。一方、統計は「観察されたデータから、背後にある仕組みを推測する」ために使います。</p>
+
+    <div class="compare-grid">
+      <div class="compare-item blue">
+        <h4>確率 Probability</h4>
+        <p>仕組みが分かっている状態から、結果を予測する。例：公平なコインを10回投げたら、表が何回くらい出るか？</p>
+      </div>
+      <div class="compare-item orange">
+        <h4>統計 Statistics</h4>
+        <p>結果として得られたデータから、仕組みを推測する。例：10回投げて表が9回出た。このコインは本当に公平か？</p>
+      </div>
+    </div>
+
+    <div class="deep-box">
+      <h4>元ソースの重要ポイント</h4>
+      <p>Learning Statistics with R では、確率を「chance の理論」として説明しています。たとえば、コインを10回投げたとき表が4回出る確率、サイコロを複数回振ったとき特定の目が出る確率、ある母集団から標本を取ったとき平均がどれくらいばらつくか、といった問いは確率で扱えます。</p>
+      <p>統計では逆向きに考えます。たとえば、データを見て「このコインは公平そうか」「この薬は効いていそうか」「この標本から母集団について何が言えるか」を考えます。つまり、確率は理論からデータへ、統計はデータから理論へ進むイメージです。</p>
+    </div>
+
+    <div class="kid-example">
+      <div class="kid-label">小学生でもわかる例</div>
+      <p>袋の中に赤いアメ5個、青いアメ5個が入っていると分かっているなら、「赤が出る確率は半分」と考えられます。これは確率です。でも、袋の中身を知らずに10回引いて赤が8回出たら、「もしかして赤が多い袋かな？」と考えます。これは統計です。</p>
+    </div>
+
+    <div class="callout blue"><div class="callout-label">覚え方</div><p><strong>Probability:</strong> 仕組み → データ。<br><strong>Statistics:</strong> データ → 仕組み。</p></div>
+
+    <div class="deep-box">
+      <h4>もう少し詳しく：Probability Question と Statistical Question</h4>
+      <p><strong>確率の問い（Probability Question）</strong>では、世界のルールはすでに分かっています。たとえば「コインは公平」「サイコロは6面」「カードはよくシャッフルされている」と仮定します。そのうえで、「どんな結果がどれくらい起きるか」を計算します。</p>
+      <p><strong>統計の問い（Statistical Question）</strong>では、世界のルールが分かりません。観察されたデータだけがあります。たとえば「10回連続で表が出た」という結果を見て、「本当に公平なコインなのか」「友だちが何か仕掛けをしたのか」を考えます。つまり、統計では複数のモデルのうち、どれを信じるべきかをデータから推測します。</p>
+      <table>
+        <tr><th>問い</th><th>出発点</th><th>知りたいこと</th><th>例</th></tr>
+        <tr><td>確率 Probability</td><td>モデルが分かっている</td><td>データがどう出るか</td><td>公平なコインで10回連続表が出る確率は？</td></tr>
+        <tr><td>統計 Statistics</td><td>データがある</td><td>モデルが正しそうか</td><td>10回連続表が出た。このコインは公平か？</td></tr>
+      </table>
+    </div>
+  </section>
+
+  <hr class="section-divider">
+
+  <section class="section" id="s2">
+    <div class="section-header"><div class="section-num-badge">9.2</div><h2>確率とは何を意味するのか<br>What Does Probability Mean?</h2></div>
+
+    <p>確率という言葉は日常でもよく使いますが、実は解釈の仕方が1つではありません。この章では特に、<mark>頻度主義（Frequentist View）</mark>と<mark>ベイズ主義（Bayesian View）</mark>という2つの考え方が紹介されています。</p>
+
+    <h3>頻度主義の見方（Frequentist View）</h3>
+    <p>頻度主義では、確率を「同じことを非常にたくさん繰り返したときの長期的な割合」と考えます。公平なコインを何千回、何万回と投げれば、表の割合はだんだん0.5に近づくはずです。</p>
+
+    <div class="callout blue"><div class="callout-label">Frequentist View</div><p>確率 = 長い目で見た出現割合。<br>例：公平なコインなら、無限に近い回数投げると表の割合は約50%。</p></div>
+
+    <h3>ベイズ主義の見方（Bayesian View）</h3>
+    <p>ベイズ主義では、確率を「信念の強さ」や「不確実性の度合い」として解釈します。たとえば「明日雨が降る確率は70%」というとき、明日という日は一度しかありません。頻度として何度も繰り返すことはできません。それでも私たちは、天気予報や雲の様子などから不確実性を数字で表します。</p>
+
+    <div class="callout orange"><div class="callout-label">Bayesian View</div><p>確率 = 情報に基づく信念の強さ。<br>例：明日雨が降る確率70%は、「今ある情報から見ると雨の可能性がかなり高い」という意味。</p></div>
+
+    <div class="deep-box">
+      <h4>どちらが正しいのか？</h4>
+      <p>元ソースでは、どちらか一方だけが完全に正しいというより、目的によって見方が変わると説明されています。コイン投げやサイコロのように何度も繰り返せる現象では、頻度主義の見方が自然です。一方、明日の天気、選挙結果、ある仮説のもっともらしさのように、同じ条件で何度も繰り返せないものでは、ベイズ的な見方が直感的です。</p>
+      <p>この違いは、後の仮説検定やp値の解釈でも重要になります。p値は頻度主義的な考え方に基づいているので、「仮説が正しい確率」として直接読むことはできません。</p>
+      <p>元ソースでは、ロボットサッカーの試合を例にしています。「Arduino Arsenal が勝つ確率は80%」という文は、少なくとも3通りに解釈できます。長期的に10試合中8試合勝つという意味かもしれません。賭けとして公平なオッズを表すのかもしれません。あるいは、単に自分の信念の強さを表しているのかもしれません。このように、日常では同じ『確率』という言葉を使っていても、背後の意味は少しずつ違います。</p>
+    </div>
+
+    <div class="deep-box">
+      <h4>頻度主義の長所と弱点</h4>
+      <p>頻度主義（Frequentist View）の長所は、客観的で分かりやすいことです。同じコインを大量に投げれば、誰が数えても表の割合は同じ方向に落ち着いていきます。つまり、人によって答えが変わりにくいという強みがあります。</p>
+      <p>一方で、弱点もあります。現実には、まったく同じ条件で無限回繰り返せる出来事は多くありません。明日の天気、今年の選挙、ある研究仮説の正しさなどは、同じ条件で何千回もやり直せません。そのような場合には、ベイズ的に「今ある情報からどれくらい信じるべきか」と考える方が自然なこともあります。</p>
+    </div>
+
+    <div class="kid-example">
+      <div class="kid-label">小学生でもわかる例</div>
+      <p>コインを1000回投げたら、表がだいたい半分になる。これは頻度主義の考え方です。一方、「今日の体育は外でできるかな？空が暗いから雨の確率が高そう」と考えるのは、ベイズ主義に近いです。何度も同じ今日をやり直すことはできないけれど、今ある情報から可能性を考えています。</p>
+    </div>
+
+    <div class="interactive-box">
+      <div class="interactive-title"><div class="icon">🪙</div><div><h3>インタラクティブ：コイン投げと長期割合</h3><small>投げる回数が増えると、表の割合が0.5に近づきやすくなります。</small></div></div>
+      <div style="display:flex; gap:12px; margin-bottom:16px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="flipCoin(1)">1回投げる</button>
+        <button class="btn btn-primary" onclick="flipCoin(10)">10回投げる</button>
+        <button class="btn btn-primary" onclick="flipCoin(100)">100回投げる</button>
+        <button class="btn btn-secondary" onclick="resetCoin()">リセット</button>
+      </div>
+      <canvas id="coinCanvas" height="180"></canvas>
+      <div class="stat-display">
+        <div class="stat-pill"><strong id="coinN">0</strong><span>投げた回数</span></div>
+        <div class="stat-pill"><strong id="coinHeads">0</strong><span>表の回数</span></div>
+        <div class="stat-pill"><strong id="coinProp">—</strong><span>表の割合</span></div>
+      </div>
+    </div>
+  </section>
+
+  <hr class="section-divider">
+
+  <section class="section" id="s3">
+    <div class="section-header"><div class="section-num-badge">9.3</div><h2>確率の基本理論<br>Basic Probability Theory</h2></div>
+
+    <p>確率を扱うためには、いくつかの基本ルールがあります。難しい数式に見えることもありますが、考え方はとてもシンプルです。</p>
+
+    <div class="deep-box">
+      <h4>基本用語：標本空間・基本事象・事象</h4>
+      <p>確率をきちんと考えるには、まず「どんな結果が起こり得るのか」をはっきりさせる必要があります。起こり得るすべての結果の集合を <mark>標本空間（Sample Space）</mark> と呼びます。サイコロなら {1, 2, 3, 4, 5, 6} が標本空間です。</p>
+      <p>その中の1つ1つの結果を <mark>基本事象（Elementary Event）</mark> と呼びます。サイコロで「3が出る」は基本事象です。一方、「偶数が出る」は {2, 4, 6} のように複数の基本事象を含むので、より広い意味での <mark>事象（Event）</mark> です。</p>
+      <table>
+        <tr><th>用語</th><th>英語</th><th>例：サイコロ</th></tr>
+        <tr><td>標本空間</td><td>Sample Space</td><td>{1,2,3,4,5,6}</td></tr>
+        <tr><td>基本事象</td><td>Elementary Event</td><td>「1が出る」「2が出る」など</td></tr>
+        <tr><td>事象</td><td>Event</td><td>「偶数が出る」= {2,4,6}</td></tr>
+      </table>
+    </div>
+
+    <h3>確率の範囲（Range of Probability）</h3>
+    <p>確率は必ず0から1の間です。</p>
+    <div class="formula-box">0 ≤ P(A) ≤ 1</div>
+    <p>0は「絶対に起きない」、1は「必ず起きる」を意味します。0.5なら「半分くらいの可能性」です。</p>
+
+    <h3>全体の確率は1（Total Probability）</h3>
+    <p>起こり得るすべての結果を合わせると、確率は1になります。サイコロなら、1〜6のどれかが必ず出ます。</p>
+    <div class="formula-box">P(1) + P(2) + P(3) + P(4) + P(5) + P(6) = 1</div>
+
+    <h3>余事象（Complement）</h3>
+    <p>ある出来事Aが起きない確率は、1からAが起きる確率を引けば求められます。</p>
+    <div class="formula-box">P(not A) = 1 − P(A)</div>
+
+    <h3>独立（Independence）</h3>
+    <p>2つの出来事が独立（Independent）とは、一方が起きても、もう一方の確率が変わらないことです。公平なコインを2回投げるとき、1回目が表でも、2回目が表になる確率は変わりません。</p>
+    <div class="formula-box">P(A and B) = P(A) × P(B)　※AとBが独立の場合</div>
+
+    <h3>確率分布（Probability Distribution）</h3>
+    <p><mark>確率分布（Probability Distribution）</mark>とは、起こり得るそれぞれの結果に、確率を割り当てたものです。たとえば「今日どのズボンを履くか」のような日常的な選択にも、確率分布を考えることができます。</p>
+
+    <table>
+      <tr><th>出来事 Event</th><th>確率 Probability</th><th>意味</th></tr>
+      <tr><td>青いズボン Blue pants</td><td>0.50</td><td>半分くらいの確率で選ぶ</td></tr>
+      <tr><td>黒いズボン Black pants</td><td>0.30</td><td>ややよく選ぶ</td></tr>
+      <tr><td>赤いズボン Red pants</td><td>0.20</td><td>たまに選ぶ</td></tr>
+      <tr><td>合計 Total</td><td>1.00</td><td>必ずどれかを履く</td></tr>
+    </table>
+
+    <div class="kid-example"><div class="kid-label">小学生でもわかる例</div><p>ガチャガチャに赤、青、黄色のカプセルが入っています。それぞれが出る確率を書いた表が確率分布です。全部の確率を足すと100%、つまり1になります。</p></div>
+
+    <div class="callout yellow"><div class="callout-label">注意</div><p>確率分布では、それぞれの確率は0以上1以下でなければならず、すべて足すと1になります。この2つは絶対に守るルールです。</p></div>
+
+    <div class="deep-box">
+      <h4>or / and / 条件付き確率を少し詳しく</h4>
+      <p>確率でよく出る言葉に <strong>or</strong> と <strong>and</strong> があります。A or B は「AまたはBが起きる」という意味で、A and B は「AとBが両方起きる」という意味です。日本語ではどちらも曖昧に使われることがありますが、確率では区別がとても重要です。</p>
+      <p>たとえばサイコロで A =「偶数が出る」、B =「4以上が出る」とします。Aは {2,4,6}、Bは {4,5,6} です。A or B は {2,4,5,6} なので4通り、A and B は {4,6} なので2通りです。</p>
+      <div class="formula-box">P(A or B) = P(A) + P(B) − P(A and B)</div>
+      <p>最後に P(A and B) を引くのは、AとBの両方に入っている部分を二重に数えてしまうからです。この「重なりを調整する」考え方は、後の統計でもとても大切です。</p>
+      <p><mark>条件付き確率（Conditional Probability）</mark> は、「Bが起きたと分かっているときにAが起きる確率」です。記号では P(A | B) と書きます。たとえば「雨の日だと分かっているとき、道路が混む確率」のような考え方です。</p>
+    </div>
+  </section>
+
+  <hr class="section-divider">
+
+  <section class="section" id="s4">
+    <div class="section-header"><div class="section-num-badge">9.4</div><h2>二項分布<br>The Binomial Distribution</h2></div>
+
+    <p><mark>二項分布（Binomial Distribution）</mark>は、この章で最初に学ぶ重要な確率分布です。「成功 / 失敗」のように結果が2種類しかない試行を、決まった回数だけ繰り返すときに使います。</p>
+
+    <div class="deep-box">
+      <h4>元ソースの例：20個のサイコロとドクロ</h4>
+      <p>元ページでは、20個の6面サイコロを振る例が使われています。各サイコロには1面だけドクロ、残り5面は空白があるとします。このとき、1個のサイコロでドクロが出る確率は1/6です。では、20個振ったときにちょうど4個ドクロが出る確率はどれくらいでしょうか？このような問題を扱うのが二項分布です。</p>
+    </div>
+
+    <h3>二項分布を使う条件</h3>
+    <table>
+      <tr><th>条件</th><th>説明</th><th>例</th></tr>
+      <tr><td>試行回数 N が決まっている</td><td>何回行うかが固定されている</td><td>20個のサイコロを振る</td></tr>
+      <tr><td>各試行の結果が2種類</td><td>成功 / 失敗のどちらか</td><td>ドクロ / ドクロではない</td></tr>
+      <tr><td>成功確率 θ が一定</td><td>毎回同じ確率</td><td>各サイコロでドクロは1/6</td></tr>
+      <tr><td>試行が独立</td><td>1回の結果が他の結果に影響しない</td><td>1個目がドクロでも2個目の確率は変わらない</td></tr>
+    </table>
+
+    <h3>記号（Notation）</h3>
+    <p>二項分布では、次の記号をよく使います。</p>
+    <table>
+      <tr><th>記号</th><th>英語</th><th>意味</th></tr>
+      <tr><td>N</td><td>Size parameter</td><td>試行回数</td></tr>
+      <tr><td>θ</td><td>Success probability</td><td>1回の試行で成功する確率</td></tr>
+      <tr><td>X</td><td>Number of successes</td><td>成功した回数</td></tr>
+    </table>
+
+    <div class="formula-box">X ~ Binomial(θ, N)</div>
+
+    <h3>二項分布の公式</h3>
+    <div class="formula-box">P(X | θ, N) = N! / [X!(N−X)!] × θ^X × (1−θ)^(N−X)</div>
+    <p>公式は少し難しく見えますが、初心者の段階では「Rや計算機がやってくれる」と考えて大丈夫です。大切なのは、何を数えているのかを理解することです。</p>
+
+    <div class="deep-box">
+      <h4>二項分布の公式を言葉で分解する</h4>
+      <p>二項分布の公式は、3つの部品でできています。1つ目は「成功がX回、失敗がN−X回起きる確率」です。これは θ^X × (1−θ)^(N−X) の部分です。2つ目は「その並び方が何通りあるか」です。たとえば20回中4回成功する場合、最初の4回だけ成功するパターンもあれば、バラバラの位置で4回成功するパターンもあります。この並び方を数える部分が N! / [X!(N−X)!] です。</p>
+      <p>つまり、二項分布は「1つの特定の並びの確率」×「そのような並びが何通りあるか」で考えます。コイン投げで表が2回、裏が1回出る場合、HHT、HTH、THH の3通りがあります。どれも同じ確率なら、3通り分を足す必要があります。</p>
+    </div>
+
+    <div class="callout blue"><div class="callout-label">Exactly と At most の違い</div><p><strong>ちょうど4回（exactly 4）</strong> と <strong>4回以下（at most 4）</strong> は違います。ちょうど4回なら X = 4 だけを見ます。4回以下なら X = 0, 1, 2, 3, 4 をすべて足します。Rでは、ちょうどなら <code>dbinom()</code>、累積なら <code>pbinom()</code> を使います。</p></div>
+
+    <div class="kid-example"><div class="kid-label">小学生でもわかる例</div><p>20回コインを投げて、表が何回出るかを数えるとします。表を「成功」と決めれば、成功回数Xは0回から20回までのどれかです。「表がちょうど10回出る確率」「表が15回以上出る確率」などを考えるのが二項分布です。</p></div>
+
+    <div class="interactive-box">
+      <div class="interactive-title"><div class="icon">🎲</div><div><h3>インタラクティブ：二項分布ビジュアライザー</h3><small>Nとθを変えると、分布の形がどう変わるか確認できます。</small></div></div>
+      <canvas id="binomCanvas" height="260"></canvas>
+      <div class="slider-row"><span class="slider-label">試行回数 N</span><input type="range" id="binomN" min="1" max="100" value="20" oninput="updateBinom()"><span class="slider-val" id="binomNVal">20</span></div>
+      <div class="slider-row"><span class="slider-label">成功確率 θ</span><input type="range" id="binomP" min="1" max="99" value="50" oninput="updateBinom()"><span class="slider-val" id="binomPVal">0.50</span></div>
+      <div class="slider-row"><span class="slider-label">注目する成功回数 X</span><input type="range" id="binomX" min="0" max="20" value="10" oninput="updateBinom()"><span class="slider-val" id="binomXVal">10</span></div>
+      <div class="stat-display">
+        <div class="stat-pill"><strong id="binomProb">—</strong><span>P(X = x)</span></div>
+        <div class="stat-pill"><strong id="binomMean">—</strong><span>平均 Expected value</span></div>
+        <div class="stat-pill"><strong id="binomSd">—</strong><span>標準偏差 SD</span></div>
+      </div>
+    </div>
+
+    <h3>Rで二項分布を使う</h3>
+    <p>Rでは、二項分布に関する関数が4つあります。これは他の分布でも同じパターンです。</p>
+
+    <div class="deep-box">
+      <h4>R関数の d / p / q / r をしっかり理解する</h4>
+      <p>Rの分布関数は、最初の1文字を見ると役割が分かります。<code>d</code> は density または probability mass の意味で、「その値ちょうど」を見ます。二項分布なら <code>dbinom(4, 20, 1/6)</code> は「20回中ちょうど4回成功する確率」です。</p>
+      <p><code>p</code> は cumulative probability の意味で、「その値以下の合計確率」を見ます。<code>pbinom(4, 20, 1/6)</code> は「20回中4回以下成功する確率」です。<code>q</code> は quantile の意味で、「累積確率がこのくらいになる値」を逆向きに探します。<code>r</code> は random generation の意味で、指定した分布からランダムなデータを作ります。</p>
+      <table>
+        <tr><th>関数の頭文字</th><th>読み方</th><th>答える質問</th></tr>
+        <tr><td>d</td><td>density / mass</td><td>この値ちょうどはどれくらいあり得る？</td></tr>
+        <tr><td>p</td><td>probability</td><td>この値以下になる確率は？</td></tr>
+        <tr><td>q</td><td>quantile</td><td>この確率に対応する境界値は？</td></tr>
+        <tr><td>r</td><td>random</td><td>この分布からランダムにデータを作ると？</td></tr>
+      </table>
+    </div>
+    <table>
+      <tr><th>Prefix</th><th>意味</th><th>二項分布</th><th>正規分布</th></tr>
+      <tr><td>d</td><td>その値ちょうどの確率 / 密度</td><td><code>dbinom()</code></td><td><code>dnorm()</code></td></tr>
+      <tr><td>p</td><td>累積確率</td><td><code>pbinom()</code></td><td><code>pnorm()</code></td></tr>
+      <tr><td>q</td><td>分位点</td><td><code>qbinom()</code></td><td><code>qnorm()</code></td></tr>
+      <tr><td>r</td><td>乱数生成</td><td><code>rbinom()</code></td><td><code>rnorm()</code></td></tr>
+    </table>
+
+    <pre><span class="comment"># 20回中ちょうど4回成功する確率</span>
+dbinom(x = <span class="num">4</span>, size = <span class="num">20</span>, prob = <span class="num">1</span>/<span class="num">6</span>)
+
+<span class="comment"># 20回中4回以下成功する累積確率</span>
+pbinom(q = <span class="num">4</span>, size = <span class="num">20</span>, prob = <span class="num">1</span>/<span class="num">6</span>)
+
+<span class="comment"># 100回シミュレーションする</span>
+rbinom(n = <span class="num">100</span>, size = <span class="num">20</span>, prob = <span class="num">1</span>/<span class="num">6</span>)</pre>
+  </section>
+
+  <hr class="section-divider">
+
+  <section class="section" id="s5">
+    <div class="section-header"><div class="section-num-badge">9.5</div><h2>正規分布<br>The Normal Distribution</h2></div>
+
+    <p><mark>正規分布（Normal Distribution）</mark>は、統計で最も重要な分布の1つです。ベルのような形をしているため、<mark>ベルカーブ（Bell Curve）</mark>とも呼ばれます。また、<mark>ガウス分布（Gaussian Distribution）</mark>とも呼ばれます。</p>
+
+    <div class="formula-box">X ~ Normal(μ, σ)</div>
+
+    <p>正規分布は2つのパラメータで決まります。</p>
+
+    <div class="deep-box">
+      <h4>なぜ正規分布がそんなに重要なのか</h4>
+      <p>正規分布（Normal Distribution）が重要なのは、自然界や社会の多くの連続データが、正規分布に近い形を取ることがあるからです。身長、測定誤差、テスト点、反応時間などは、完全ではないにせよ、ベル型の分布に近くなることがあります。</p>
+      <p>さらに重要なのは、後で学ぶ中心極限定理（Central Limit Theorem）です。元のデータが完全な正規分布でなくても、標本平均の分布は、条件が整えば正規分布に近づきます。そのため、正規分布は信頼区間、仮説検定、回帰分析などの土台になります。</p>
+    </div>
+    <table>
+      <tr><th>記号</th><th>英語</th><th>意味</th></tr>
+      <tr><td>μ</td><td>Mean</td><td>分布の中心。平均。</td></tr>
+      <tr><td>σ</td><td>Standard Deviation</td><td>分布の広がり。標準偏差。</td></tr>
+    </table>
+
+    <div class="deep-box">
+      <h4>離散分布と連続分布の違い</h4>
+      <p>二項分布は離散分布（Discrete Distribution）です。成功回数は0回、1回、2回のように数えられます。3.7回成功のような値はありません。一方、正規分布は連続分布（Continuous Distribution）です。身長、体重、気温、時間などは小数を含む値を取り得ます。</p>
+      <p>そのため、正規分布では「ちょうど23.000000度になる確率」のような点の確率は基本的に0と考えます。大切なのは「23度から24度の間」のような範囲の確率です。範囲の確率は、曲線の下の面積として表されます。</p>
+    </div>
+
+    <h3>確率密度（Probability Density）</h3>
+    <p>正規分布の縦軸は、確率そのものではなく<mark>確率密度（Probability Density）</mark>です。曲線が高い場所ほど、その近くの値が出やすいという意味ですが、曲線の高さそのものが確率ではありません。確率は曲線の下の面積です。</p>
+
+    <div class="deep-box">
+      <h4>平均μと標準偏差σを変えると何が起こるか</h4>
+      <p>平均（Mean, μ）を変えると、正規分布全体が左右に移動します。形や広がりは同じままで、中心だけが変わります。たとえば平均身長が160cmの集団と170cmの集団では、山の形が同じなら、170cmの分布は右に移動したように見えます。</p>
+      <p>標準偏差（Standard Deviation, σ）を変えると、分布の広がりが変わります。σが小さいと、多くの値が平均の近くに集まり、山は高く細くなります。σが大きいと、値が広く散らばり、山は低く広くなります。ただし、どちらの場合も曲線の下の総面積は1です。確率の合計は必ず1でなければならないからです。</p>
+    </div>
+
+    <div class="deep-box">
+      <h4>zスコア（Standard Score）とのつながり</h4>
+      <p>正規分布では、ある値が平均から標準偏差いくつ分離れているかを見ることがよくあります。これを <mark>zスコア（z-score / Standard Score）</mark> と呼びます。</p>
+      <div class="formula-box">z = (X − μ) / σ</div>
+      <p>たとえば平均70点、標準偏差10点のテストで90点を取った場合、z = (90−70)/10 = 2 です。つまり平均より2標準偏差高い、かなり上位の結果だと分かります。この考え方は、後の仮説検定で z検定や p値を理解するときに重要になります。</p>
+    </div>
+
+    <div class="kid-example"><div class="kid-label">小学生でもわかる例</div><p>山の形をした砂場を想像してください。砂が高く積もっている場所の近くには、砂がたくさんあります。でも「この一点に砂がどれだけあるか」ではなく、「このあたりの範囲にどれだけ砂があるか」を見る必要があります。正規分布も同じで、範囲の面積が確率です。</p></div>
+
+    <h3>68–95–99.7 ルール</h3>
+    <p>正規分布では、平均から標準偏差いくつ分離れているかで、おおよその範囲が分かります。</p>
+    <table>
+      <tr><th>範囲</th><th>含まれる割合</th><th>意味</th></tr>
+      <tr><td>μ ± 1σ</td><td>約68.3%</td><td>多くの普通の値がここに入る</td></tr>
+      <tr><td>μ ± 2σ</td><td>約95.4%</td><td>ほとんどの値がここに入る</td></tr>
+      <tr><td>μ ± 3σ</td><td>約99.7%</td><td>かなり極端な値まで含む</td></tr>
+    </table>
+
+    <div class="interactive-box">
+      <div class="interactive-title"><div class="icon">🔔</div><div><h3>インタラクティブ：正規分布ビジュアライザー</h3><small>平均μと標準偏差σを変えると、ベルカーブがどう動くか確認できます。</small></div></div>
+      <canvas id="normalCanvas" height="260"></canvas>
+      <div class="slider-row"><span class="slider-label">平均 Mean μ</span><input type="range" id="normalMean" min="-50" max="50" value="0" oninput="updateNormal()"><span class="slider-val" id="normalMeanVal">0</span></div>
+      <div class="slider-row"><span class="slider-label">標準偏差 SD σ</span><input type="range" id="normalSd" min="5" max="30" value="10" oninput="updateNormal()"><span class="slider-val" id="normalSdVal">1.0</span></div>
+      <div class="slider-row"><span class="slider-label">範囲 Range</span><input type="range" id="normalRange" min="1" max="3" value="1" oninput="updateNormal()"><span class="slider-val" id="normalRangeVal">±1σ</span></div>
+      <div class="stat-display">
+        <div class="stat-pill"><strong id="normalArea">68.3%</strong><span>範囲内の面積</span></div>
+        <div class="stat-pill"><strong id="normalInterval">—</strong><span>区間 Interval</span></div>
+      </div>
+    </div>
+
+    <h3>Rで正規分布を使う</h3>
+    <pre><span class="comment"># 標準正規分布で、1.96以下になる確率</span>
+pnorm(q = <span class="num">1.96</span>, mean = <span class="num">0</span>, sd = <span class="num">1</span>)
+
+<span class="comment"># 97.5%点を求める</span>
+qnorm(p = <span class="num">0.975</span>, mean = <span class="num">0</span>, sd = <span class="num">1</span>)
+
+<span class="comment"># 平均0、標準偏差1の正規分布から100個の乱数</span>
+rnorm(n = <span class="num">100</span>, mean = <span class="num">0</span>, sd = <span class="num">1</span>)</pre>
+  </section>
+
+  <hr class="section-divider">
+
+  <section class="section" id="s6">
+    <div class="section-header"><div class="section-num-badge">9.6</div><h2>その他の重要な分布<br>Other Useful Distributions</h2></div>
+
+    <p>この章では、二項分布と正規分布を特に重視しますが、後の章で何度も出てくる分布がほかにもあります。特に <mark>t分布（t Distribution）</mark>、<mark>カイ二乗分布（Chi-square Distribution, χ²）</mark>、<mark>F分布（F Distribution）</mark> は重要です。</p>
+
+    <div class="deep-box">
+      <h4>t分布：小さい標本の不確実性を広めに見る</h4>
+      <p>t分布（t Distribution）は正規分布に似ていますが、端の部分、つまり <mark>裾（tails）</mark> が正規分布より厚くなっています。これは、小さい標本では不確実性が大きく、極端な値もそれなりに起こり得ると考えるためです。標本サイズが大きくなると、t分布はだんだん正規分布に近づきます。</p>
+      <p>後のt検定では、母標準偏差が分からない状況で平均を比べます。そのとき、標本から標準偏差を推定するため、正規分布より少し慎重なt分布を使います。</p>
+    </div>
+
+    <div class="deep-box">
+      <h4>χ²分布とF分布：ばらつきやズレを見るための分布</h4>
+      <p>カイ二乗分布（Chi-square Distribution, χ²）は、0以上の値だけを取る、右に歪んだ分布です。カテゴリデータで「観察された数」と「期待される数」がどれくらいズレているかを見るときによく使います。また、正規分布する値を二乗して足し合わせるとχ²分布が現れるため、分散に関する分析でも重要です。</p>
+      <p>F分布（F Distribution）は、2つのばらつきの比を考えるときに出てきます。後で学ぶANOVAでは、グループ間のばらつきとグループ内のばらつきを比べます。この「比」を扱うためにF分布が必要になります。</p>
+    </div>
+
+    <table>
+      <tr><th>分布 Distribution</th><th>主な用途</th><th>後で出てくる場面</th></tr>
+      <tr><td>t分布<br>t Distribution</td><td>母標準偏差が分からないときの平均の推定・検定</td><td>t検定、信頼区間</td></tr>
+      <tr><td>カイ二乗分布<br>Chi-square Distribution</td><td>カテゴリデータ、分散、適合度</td><td>χ²検定</td></tr>
+      <tr><td>F分布<br>F Distribution</td><td>分散の比、複数平均の比較</td><td>ANOVA、回帰分析</td></tr>
+    </table>
+
+    <div class="deep-box">
+      <h4>なぜ分布がたくさんあるのか</h4>
+      <p>データの種類や問いが違えば、使う確率分布も変わります。成功回数なら二項分布
